@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gateway–PoP prefix radius</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><a href="../index.html">← LEO visualizations</a><h1>Gateway–PoP prefix radius</h1>
+<p>Each gateway advertises one prefix per PoP within the selected great-circle distance. N varies by gateway; zero matches stay visible.</p></header>
+<section class="controls" aria-label="Association settings">
+<label for="radius">Maximum distance <strong id="radius-label">1,000 km</strong></label>
+<input id="radius" type="range" min="0" max="20020" step="1" value="1000">
+<label class="number">Distance (km) <input id="distance" type="number" min="0" max="20020" step="1" value="1000"></label>
+<label><input id="links" type="checkbox" checked> Show associations</label>
+<button id="reset" type="button">Reset selection and map</button>
+</section>
+<div id="status" role="status" aria-live="polite">Loading map data…</div>
+<section class="layout"><div class="map-panel">
+<div class="legend"><span class="gateway">● Gateway</span><span class="pop">◆ PoP</span><span>Hollow circle: no PoP within radius</span></div>
+<canvas id="map" aria-label="Interactive world map of gateways, PoPs, and geographic associations"></canvas>
+<p class="hint">Click a gateway to inspect prefixes. Scroll to zoom; drag to pan. Use the gateway selector for keyboard access.</p>
+</div><aside><h2>PoPs per gateway</h2><p id="filter">Click a histogram bar to highlight its gateways.</p>
+<svg id="histogram" viewBox="0 0 520 300" role="group" aria-label="Histogram: PoPs per gateway"></svg>
+<label for="gateway">Inspect gateway</label><select id="gateway"><option value="">All gateways</option></select>
+<div id="details"><p>Select a gateway to see its eligible PoPs and advertised prefixes.</p></div></aside></section>
+<footer><p>Geographic eligibility is a model, not observed backhaul connectivity. The radius is a surface distance, not satellite-link length or a latency bound.</p>
+<p>PoPs: Zhao and Pan, IMC 2026, <a href="https://github.com/clarkzjw/IMC26-Starlink-Aviation">pinned catalog</a>, CC-BY-SA-4.0. Gateways: <a href="https://www.google.com/maps/d/viewer?mid=1805q6rlePY4WZd8QMOaNe2BqAgFkYBY">community reported-live inventory</a>. Land: Natural Earth, public domain. <a href="data.json">Processed data and source hashes</a>.</p></footer>
+</main><script type="module" src="viewer.js"></script></body></html>

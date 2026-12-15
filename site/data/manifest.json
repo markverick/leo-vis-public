@@ -993,5 +993,25 @@
     "path": "routing-demo/style.css",
     "bytes": 8173,
     "sha256": "94ae2a93d5a0f3e5d909eab3cfa422aecb6284df36f03d10e7d44eb1270803f0"
+  },
+  {
+    "path": "gateway-pops/index.html",
+    "bytes": 2530,
+    "sha256": "0b47700dcf786e5c3e68fc4928fc53e4079c5c52658def737546154bf9da1b43"
+  },
+  {
+    "path": "gateway-pops/style.css",
+    "bytes": 2031,
+    "sha256": "a33ba9ea13d7b77d438533afa56c3e53787ef97da557e206e80528612aade447"
+  },
+  {
+    "path": "gateway-pops/viewer.js",
+    "bytes": 9403,
+    "sha256": "930bc0cce682260c2ad589916939a3c89787fb99a3d431eae5c9f1bd3bc5b9a4"
+  },
+  {
+    "path": "gateway-pops/data.json",
+    "bytes": 1137159,
+    "sha256": "8bde4d5836d49439570f08a0cabd343be751f98c93d4b906dfbbb8a281d92768"
   }
 ]

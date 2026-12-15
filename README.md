@@ -52,3 +52,15 @@ GitHub Actions tests the traces and export integrity before deployment:
 node scripts/routing-demo.test.mjs
 python3 scripts/verify.py
 ```
+
+## Gateway–PoP prefix radius
+
+https://markverick.github.io/leo-vis-public/gateway-pops/
+
+Adjust the great-circle distance threshold to see every eligible PoP per gateway.
+The histogram includes gateways with zero matches; click a bar to highlight its
+gateways, or select a gateway to inspect its advertised `/pop/<id>` prefixes.
+The 310-gateway inventory and pinned 52-PoP catalog are unchanged. Associations
+are geographic modeling assumptions, not measured terrestrial connectivity.
+Only the processed display data and static viewer are exported here; study
+code, checkpoints, and routing measurements remain private.
