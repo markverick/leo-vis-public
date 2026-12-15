@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), canvas=$('map'),ctx=canvas.getContext('2d');
 const fmt=new Intl.NumberFormat('en-US'), ns='http://www.w3.org/2000/svg';
-let data,radius=1000,counts=[],selected=null,bin=null,zoom=1,pan=[0,0],width=0,height=0,drag=null,moved=false;
+let data,radius=1000,minimum=1,eligibility=[],rankings=[],counts=[],selected=null,bin=null,zoom=1,pan=[0,0],width=0,height=0,drag=null,moved=false;
 const svg=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;};
 const text=(tag,content)=>{const e=document.createElement(tag);e.textContent=content;return e;};
 function project(lon,lat){const s=Math.min(width/360,height/180)*zoom;return [width/2+pan[0]+lon*s,height/2+pan[1]-lat*s];}
@@ -22,8 +22,8 @@ function draw(){
  for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();path([[-180,lat],[0,lat],[180,lat]]);ctx.stroke();}
  ctx.fillStyle='#d9e3d9';ctx.strokeStyle='#aabfae';
  for(const f of data.land.features){const polygons=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;for(const polygon of polygons){ctx.beginPath();for(const ring of polygon)path(ring,true);ctx.fill('evenodd');ctx.stroke();}}
- if($('links').checked){ctx.strokeStyle=selected!==null?'rgba(184,85,22,.65)':'rgba(24,111,139,.14)';ctx.lineWidth=selected!==null?1.4:.7;ctx.beginPath();for(let i=0;i<data.gateways.length;i++){if(!highlighted(i))continue;for(let j=0;j<data.pops.length;j++)if(data.distances_km[i][j]<=radius)path(arcs[i][j]);}ctx.stroke();}
- const linked=new Set();for(let i=0;i<counts.length;i++)if(highlighted(i))for(let j=0;j<data.pops.length;j++)if(data.distances_km[i][j]<=radius)linked.add(j);
+ if($('links').checked){ctx.strokeStyle=selected!==null?'rgba(184,85,22,.65)':'rgba(24,111,139,.14)';ctx.lineWidth=selected!==null?1.4:.7;ctx.beginPath();for(let i=0;i<data.gateways.length;i++){if(!highlighted(i))continue;for(let j=0;j<data.pops.length;j++)if(eligibility[i][j]&&data.distances_km[i][j]<=radius)path(arcs[i][j]);}ctx.stroke();ctx.strokeStyle='rgba(184,85,22,.7)';ctx.setLineDash([4,3]);ctx.beginPath();for(let i=0;i<data.gateways.length;i++){if(!highlighted(i))continue;for(let j=0;j<data.pops.length;j++)if(eligibility[i][j]&&data.distances_km[i][j]>radius)path(arcs[i][j]);}ctx.stroke();ctx.setLineDash([]);}
+ const linked=new Set();for(let i=0;i<counts.length;i++)if(highlighted(i))for(let j=0;j<data.pops.length;j++)if(eligibility[i][j])linked.add(j);
  for(let i=0;i<data.gateways.length;i++){const g=data.gateways[i],[x,y]=project(g.lon,g.lat);ctx.globalAlpha=highlighted(i)?1:.22;ctx.beginPath();ctx.arc(x,y,selected===i?6:3.4,0,Math.PI*2);ctx.fillStyle=counts[i]?'#126c88':'#fff';ctx.strokeStyle=selected===i?'#b75417':'#126c88';ctx.lineWidth=selected===i?2:1.2;ctx.fill();ctx.stroke();}
  ctx.globalAlpha=1;for(let j=0;j<data.pops.length;j++){const p=data.pops[j],[x,y]=project(p.lon,p.lat);ctx.globalAlpha=linked.has(j)?1:.35;ctx.fillStyle='#b75417';ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();}ctx.globalAlpha=1;
 }
@@ -39,18 +39,21 @@ function histogram(){
 function details(){
  const el=$('details');el.replaceChildren();if(selected===null){el.append(text('p','Select a gateway to see its eligible PoPs and advertised prefixes.'));return;}
  const g=data.gateways[selected];el.append(text('h3',g.name),text('p',`${g.lat.toFixed(4)}°, ${g.lon.toFixed(4)}° · ${counts[selected]} prefixes`));
- const matches=data.pops.map((p,j)=>({p,d:data.distances_km[selected][j]})).filter(r=>r.d<=radius).sort((a,b)=>a.d-b.d||a.p.id.localeCompare(b.p.id));
+ const matches=data.pops.map((p,j)=>({p,j,d:data.distances_km[selected][j]})).filter(r=>eligibility[selected][r.j]).sort((a,b)=>a.d-b.d||a.p.id.localeCompare(b.p.id));
  if(!matches.length){el.append(text('p','No eligible PoPs at this radius. No prefix is assigned.'));return;}
  const table=document.createElement('table'),head=document.createElement('tr');for(const label of ['PoP / prefix','Distance'])head.append(text('th',label));table.append(head);
- for(const {p,d} of matches){const row=document.createElement('tr'),cell=document.createElement('td');cell.append(text('span',p.name),document.createElement('br'),text('code',p.prefix));row.append(cell,text('td',`${fmt.format(Math.round(d))} km`));table.append(row);}el.append(table);
+ for(const {p,d} of matches){const row=document.createElement('tr'),cell=document.createElement('td');cell.append(text('span',p.name),document.createElement('br'),text('code',p.prefix));row.append(cell,text('td',`${fmt.format(Math.round(d))} km${d>radius?" (beyond radius)":""}`));table.append(row);}el.append(table);
 }
 function update(recount=true){
- if(!data)return;if(recount)counts=data.distances_km.map(row=>row.filter(d=>d<=radius).length);
+ if(!data)return;if(recount){eligibility=data.distances_km.map((row,i)=>{const flags=row.map(d=>d<=radius);for(const j of rankings[i].slice(0,minimum))flags[j]=true;return flags;});counts=eligibility.map(row=>row.filter(Boolean).length);}
  const sorted=[...counts].sort((a,b)=>a-b),total=counts.reduce((a,b)=>a+b,0),zero=counts.filter(c=>c===0).length;
  $('status').textContent=`${data.gateways.length} gateways · ${data.pops.length} PoPs · ${fmt.format(total)} associations · Mean N ${(total/counts.length).toFixed(2)} · Median N ${((sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.ceil((sorted.length-1)/2)])/2).toFixed(1)} · ${zero} gateways with no PoP`;
+ const extra=eligibility.reduce((sum,row,i)=>sum+row.filter((yes,j)=>yes&&data.distances_km[i][j]>radius).length,0);$('status').textContent+=` · ${extra} beyond-radius additions`;
+ $('minimum-label').textContent=minimum;
  $('radius-label').textContent=`${fmt.format(radius)} km`;histogram();details();draw();
 }
 let pending=false;function radiusChange(value){const n=Number(value);if(!Number.isFinite(n))return;radius=Math.max(0,Math.min(20020,Math.round(n)));$('radius').value=radius;$('distance').value=radius;if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}}
+$('minimum').addEventListener('input',e=>{minimum=Math.max(0,Math.min(data?.pops.length??52,Number(e.target.value)));bin=null;update();});
 $('radius').addEventListener('input',e=>radiusChange(e.target.value));$('distance').addEventListener('change',e=>radiusChange(e.target.value));$('links').addEventListener('change',draw);
 $('gateway').addEventListener('change',e=>{selected=e.target.value===''?null:Number(e.target.value);bin=null;update(false);});
 $('reset').addEventListener('click',()=>{selected=null;bin=null;zoom=1;pan=[0,0];$('gateway').value='';update(false);});
@@ -63,6 +66,8 @@ new ResizeObserver(draw).observe(canvas);
 try{
  const response=await fetch('data.json');if(!response.ok)throw new Error(`Data request failed (${response.status})`);data=await response.json();
  if(data.schema!==1||data.distances_km.length!==data.gateways.length||data.distances_km.some(row=>row.length!==data.pops.length||row.some(d=>!Number.isFinite(d)||d<0)))throw new Error('Invalid gateway/PoP data');
+ rankings=data.distances_km.map(row=>row.map((_,j)=>j).sort((a,b)=>row[a]-row[b]||(data.pops[a].id<data.pops[b].id?-1:data.pops[a].id>data.pops[b].id?1:0)));
+ $('minimum').max=data.pops.length;
  arcs=data.gateways.map(g=>data.pops.map(p=>arc(g,p)));
  data.gateways.map((g,i)=>({g,i})).sort((a,b)=>a.g.name.localeCompare(b.g.name)).forEach(({g,i})=>{const option=text('option',g.name);option.value=i;$('gateway').append(option);});
  update();

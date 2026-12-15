@@ -3,17 +3,19 @@
 <title>Gateway–PoP prefix radius</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
 <header><a href="../index.html">← LEO visualizations</a><h1>Gateway–PoP prefix radius</h1>
-<p>Each gateway advertises one prefix per PoP within the selected great-circle distance. N varies by gateway; zero matches stay visible.</p></header>
+<p>Each gateway advertises one prefix per PoP within the selected great-circle distance. Nearest PoPs beyond the radius are added when needed to meet the minimum.</p></header>
 <section class="controls" aria-label="Association settings">
-<label for="radius">Maximum distance <strong id="radius-label">1,000 km</strong></label>
+<label for="radius">Radius <strong id="radius-label">1,000 km</strong></label>
 <input id="radius" type="range" min="0" max="20020" step="1" value="1000">
 <label class="number">Distance (km) <input id="distance" type="number" min="0" max="20020" step="1" value="1000"></label>
+<label for="minimum">Minimum PoPs <strong id="minimum-label">1</strong></label>
+<input id="minimum" type="range" min="0" max="52" step="1" value="1">
 <label><input id="links" type="checkbox" checked> Show associations</label>
 <button id="reset" type="button">Reset selection and map</button>
 </section>
 <div id="status" role="status" aria-live="polite">Loading map data…</div>
 <section class="layout"><div class="map-panel">
-<div class="legend"><span class="gateway">● Gateway</span><span class="pop">◆ PoP</span><span>Hollow circle: no PoP within radius</span></div>
+<div class="legend"><span class="gateway">● Gateway</span><span class="pop">◆ PoP</span><span>Orange lines: added beyond radius; hollow circle: no assigned PoP</span></div>
 <canvas id="map" aria-label="Interactive world map of gateways, PoPs, and geographic associations"></canvas>
 <p class="hint">Click a gateway to inspect prefixes. Scroll to zoom; drag to pan. Use the gateway selector for keyboard access.</p>
 </div><aside><h2>PoPs per gateway</h2><p id="filter">Click a histogram bar to highlight its gateways.</p>
