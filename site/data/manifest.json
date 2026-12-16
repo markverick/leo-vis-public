@@ -996,8 +996,8 @@
   },
   {
     "path": "gateway-pops/index.html",
-    "bytes": 2726,
-    "sha256": "8a4c9f8c3aaee2dc58de0d6ca026f2febef8aea98f44a507b127a86c60db644b"
+    "bytes": 3037,
+    "sha256": "d6ea4200a868bf3952ec03880eb1b7e4c65e9219a103f867167fecb30171ae74"
   },
   {
     "path": "gateway-pops/style.css",
@@ -1006,12 +1006,12 @@
   },
   {
     "path": "gateway-pops/viewer.js",
-    "bytes": 10476,
-    "sha256": "71048d59f7f37c2a393be30316cc97e46f087f5028814f6b790f8f00ce914b64"
+    "bytes": 11398,
+    "sha256": "04d8118a5290a8446f6e3e1ec1e925b08ab8c600f35f16b782e9fe136665e38c"
   },
   {
     "path": "gateway-pops/data.json",
-    "bytes": 1137205,
-    "sha256": "5904ce062ed71897bb7cbcb4e3158f623809682a29d73d1310906473425ba102"
+    "bytes": 1137322,
+    "sha256": "35823bd04089516bff5ec11a49a9241df18ea7b6c4d204593a27aba7efab71cf"
   }
 ]
