@@ -45,10 +45,18 @@ function details(){
  for(const {p,d} of matches){const row=document.createElement('tr'),cell=document.createElement('td');cell.append(text('span',p.name),document.createElement('br'),text('code',p.prefix));row.append(cell,text('td',`${fmt.format(Math.round(d))} km${d>radius?" (beyond radius)":""}`));table.append(row);}el.append(table);
 }
 function update(recount=true){
- if(!data)return;if(recount){eligibility=data.distances_km.map((row,i)=>{const flags=row.map(d=>d<=radius);for(const j of rankings[i].slice(0,minimum))flags[j]=true;return flags;});counts=eligibility.map(row=>row.filter(Boolean).length);}
+ if(!data)return;if(recount){eligibility=data.distances_km.map((row,i)=>{const flags=row.map(d=>d<=radius);for(const j of rankings[i].slice(0,minimum))flags[j]=true;return flags;});
+ for(let j=0;j<data.pops.length;j++){
+  let missing=Math.max(0,3-eligibility.filter(row=>row[j]).length);
+  const nearest=data.gateways.map((_,i)=>i).sort((a,b)=>data.distances_km[a][j]-data.distances_km[b][j]||(data.gateways[a].id<data.gateways[b].id?-1:data.gateways[a].id>data.gateways[b].id?1:0));
+  for(const i of nearest){if(!missing)break;if(!eligibility[i][j]){eligibility[i][j]=true;missing--;}}
+ }
+ counts=eligibility.map(row=>row.filter(Boolean).length);}
  const sorted=[...counts].sort((a,b)=>a-b),total=counts.reduce((a,b)=>a+b,0),zero=counts.filter(c=>c===0).length;
  $('status').textContent=`${data.gateways.length} gateways · ${data.pops.length} PoPs · ${fmt.format(total)} associations · Mean N ${(total/counts.length).toFixed(2)} · Median N ${((sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.ceil((sorted.length-1)/2)])/2).toFixed(1)} · ${zero} gateways with no PoP`;
  const extra=eligibility.reduce((sum,row,i)=>sum+row.filter((yes,j)=>yes&&data.distances_km[i][j]>radius).length,0);$('status').textContent+=` · ${extra} beyond-radius additions`;
+ const perPop=data.pops.map((_,j)=>eligibility.filter(row=>row[j]).length);
+ $('status').textContent+=` · Minimum gateways per PoP ${Math.min(...perPop)} · ${perPop.filter(n=>n===0).length} PoPs without gateways`;
  $('minimum-label').textContent=minimum;
  $('radius-label').textContent=`${fmt.format(radius)} km`;histogram();details();draw();
 }
@@ -65,6 +73,7 @@ canvas.addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved||!dat
 new ResizeObserver(draw).observe(canvas);
 try{
  const response=await fetch('data.json');if(!response.ok)throw new Error(`Data request failed (${response.status})`);data=await response.json();
+ if(data.gateways.length<3)throw new Error('At least three gateways are required');
  if(data.schema!==1||data.distances_km.length!==data.gateways.length||data.distances_km.some(row=>row.length!==data.pops.length||row.some(d=>!Number.isFinite(d)||d<0)))throw new Error('Invalid gateway/PoP data');
  rankings=data.distances_km.map(row=>row.map((_,j)=>j).sort((a,b)=>row[a]-row[b]||(data.pops[a].id<data.pops[b].id?-1:data.pops[a].id>data.pops[b].id?1:0)));
  $('minimum').max=data.pops.length;
