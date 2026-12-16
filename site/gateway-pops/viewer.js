@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), canvas=$('map'),ctx=canvas.getContext('2d');
 const fmt=new Intl.NumberFormat('en-US'), ns='http://www.w3.org/2000/svg';
-let data,radius=1000,minimum=1,eligibility=[],rankings=[],counts=[],selected=null,bin=null,zoom=1,pan=[0,0],width=0,height=0,drag=null,moved=false;
+let data,radius=1000,minimum=1,minimumGateways=3,eligibility=[],rankings=[],counts=[],selected=null,bin=null,zoom=1,pan=[0,0],width=0,height=0,drag=null,moved=false;
 const svg=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;};
 const text=(tag,content)=>{const e=document.createElement(tag);e.textContent=content;return e;};
 function project(lon,lat){const s=Math.min(width/360,height/180)*zoom;return [width/2+pan[0]+lon*s,height/2+pan[1]-lat*s];}
@@ -47,7 +47,7 @@ function details(){
 function update(recount=true){
  if(!data)return;if(recount){eligibility=data.distances_km.map((row,i)=>{const flags=row.map(d=>d<=radius);for(const j of rankings[i].slice(0,minimum))flags[j]=true;return flags;});
  for(let j=0;j<data.pops.length;j++){
-  let missing=Math.max(0,3-eligibility.filter(row=>row[j]).length);
+  let missing=Math.max(0,minimumGateways-eligibility.filter(row=>row[j]).length);
   const nearest=data.gateways.map((_,i)=>i).sort((a,b)=>data.distances_km[a][j]-data.distances_km[b][j]||(data.gateways[a].id<data.gateways[b].id?-1:data.gateways[a].id>data.gateways[b].id?1:0));
   for(const i of nearest){if(!missing)break;if(!eligibility[i][j]){eligibility[i][j]=true;missing--;}}
  }
@@ -57,10 +57,11 @@ function update(recount=true){
  const extra=eligibility.reduce((sum,row,i)=>sum+row.filter((yes,j)=>yes&&data.distances_km[i][j]>radius).length,0);$('status').textContent+=` · ${extra} beyond-radius additions`;
  const perPop=data.pops.map((_,j)=>eligibility.filter(row=>row[j]).length);
  $('status').textContent+=` · Minimum gateways per PoP ${Math.min(...perPop)} · ${perPop.filter(n=>n===0).length} PoPs without gateways`;
- $('minimum-label').textContent=minimum;
+ $('minimum-label').textContent=minimum;$('minimum-gateways-label').textContent=minimumGateways;
  $('radius-label').textContent=`${fmt.format(radius)} km`;histogram();details();draw();
 }
 let pending=false;function radiusChange(value){const n=Number(value);if(!Number.isFinite(n))return;radius=Math.max(0,Math.min(20020,Math.round(n)));$('radius').value=radius;$('distance').value=radius;if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}}
+$('minimum-gateways').addEventListener('input',e=>{minimumGateways=Math.max(0,Math.min(data?.gateways.length??310,Number(e.target.value)));bin=null;update();});
 $('minimum').addEventListener('input',e=>{minimum=Math.max(0,Math.min(data?.pops.length??52,Number(e.target.value)));bin=null;update();});
 $('radius').addEventListener('input',e=>radiusChange(e.target.value));$('distance').addEventListener('change',e=>radiusChange(e.target.value));$('links').addEventListener('change',draw);
 $('gateway').addEventListener('change',e=>{selected=e.target.value===''?null:Number(e.target.value);bin=null;update(false);});
@@ -73,10 +74,9 @@ canvas.addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved||!dat
 new ResizeObserver(draw).observe(canvas);
 try{
  const response=await fetch('data.json');if(!response.ok)throw new Error(`Data request failed (${response.status})`);data=await response.json();
- if(data.gateways.length<3)throw new Error('At least three gateways are required');
  if(data.schema!==1||data.distances_km.length!==data.gateways.length||data.distances_km.some(row=>row.length!==data.pops.length||row.some(d=>!Number.isFinite(d)||d<0)))throw new Error('Invalid gateway/PoP data');
  rankings=data.distances_km.map(row=>row.map((_,j)=>j).sort((a,b)=>row[a]-row[b]||(data.pops[a].id<data.pops[b].id?-1:data.pops[a].id>data.pops[b].id?1:0)));
- $('minimum').max=data.pops.length;
+ $('minimum').max=data.pops.length;$('minimum-gateways').max=data.gateways.length;
  arcs=data.gateways.map(g=>data.pops.map(p=>arc(g,p)));
  data.gateways.map((g,i)=>({g,i})).sort((a,b)=>a.g.name.localeCompare(b.g.name)).forEach(({g,i})=>{const option=text('option',g.name);option.value=i;$('gateway').append(option);});
  update();

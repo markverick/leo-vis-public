@@ -57,9 +57,10 @@ python3 scripts/verify.py
 
 https://markverick.github.io/leo-vis-public/gateway-pops/
 
-Adjust the great-circle radius and minimum PoPs per gateway (default 1). All PoPs
-within the radius are included; nearest PoPs beyond it fill any shortfall. Each PoP also has at least three distinct gateways; its nearest remaining gateways
-fill any shortfall. Setting the per-gateway minimum to 0 retains this per-PoP requirement.
+Adjust the great-circle radius, minimum PoPs per gateway (default 1), and
+minimum gateways per PoP (default 3). All PoPs within the radius are included;
+nearest PoPs fill the per-gateway shortfall, then nearest remaining gateways
+fill the per-PoP shortfall. Set either minimum to 0 to disable that requirement.
 The histogram includes gateways with zero matches; click a bar to highlight its
 gateways, or select a gateway to inspect its advertised `/pop/<id>` prefixes.
 The 310-gateway inventory and pinned 52-PoP catalog are unchanged. Associations

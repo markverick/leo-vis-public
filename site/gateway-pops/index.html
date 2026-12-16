@@ -3,13 +3,15 @@
 <title>Gateway–PoP prefix radius</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
 <header><a href="../index.html">← LEO visualizations</a><h1>Gateway–PoP prefix radius</h1>
-<p>Each gateway advertises one prefix per PoP within the selected great-circle distance. Nearest PoPs beyond the radius are added when needed to meet the per-gateway minimum. Each PoP also connects to at least three distinct gateways, supplemented by its nearest remaining gateways when needed.</p></header>
+<p>Each gateway advertises one prefix per PoP within the selected great-circle distance. Nearest PoPs beyond the radius are added when needed to meet the per-gateway minimum. Nearest remaining gateways are then added until each PoP meets the selected minimum (default 3).</p></header>
 <section class="controls" aria-label="Association settings">
 <label for="radius">Radius <strong id="radius-label">1,000 km</strong></label>
 <input id="radius" type="range" min="0" max="20020" step="1" value="1000">
 <label class="number">Distance (km) <input id="distance" type="number" min="0" max="20020" step="1" value="1000"></label>
-<label for="minimum">Minimum PoPs <strong id="minimum-label">1</strong></label>
+<label for="minimum">Minimum PoPs per gateway <strong id="minimum-label">1</strong></label>
 <input id="minimum" type="range" min="0" max="52" step="1" value="1">
+<label for="minimum-gateways">Minimum gateways per PoP <strong id="minimum-gateways-label">3</strong></label>
+<input id="minimum-gateways" type="range" min="0" max="310" step="1" value="3">
 <label><input id="links" type="checkbox" checked> Show associations</label>
 <button id="reset" type="button">Reset selection and map</button>
 </section>
